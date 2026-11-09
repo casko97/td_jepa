@@ -1,0 +1,144 @@
+{
+    "name": "TrainConfig",
+    "agent": {
+        "name": "FBAgent",
+        "model": {
+            "name": "FBModel",
+            "device": "cuda",
+            "archi": {
+                "name": "FBModelArchiConfig",
+                "L_dim": 256,
+                "z_dim": 50,
+                "norm_z": true,
+                "f": {
+                    "name": "ForwardArchi",
+                    "hidden_dim": 1024,
+                    "model": "simple",
+                    "hidden_layers": 1,
+                    "embedding_layers": 2,
+                    "num_parallel": 2,
+                    "ensemble_mode": "batch"
+                },
+                "b": {
+                    "name": "BackwardArchi",
+                    "hidden_dim": 256,
+                    "hidden_layers": 2,
+                    "norm": true
+                },
+                "actor": {
+                    "name": "simple",
+                    "model": "simple",
+                    "hidden_dim": 1024,
+                    "hidden_layers": 1,
+                    "embedding_layers": 2
+                },
+                "left_encoder": {
+                    "name": "BackwardArchi",
+                    "hidden_dim": 256,
+                    "hidden_layers": 0,
+                    "norm": true
+                },
+                "rgb_encoder": {
+                    "name": "Identity"
+                },
+                "augmentator": {
+                    "name": "Identity"
+                }
+            },
+            "obs_normalizer": {
+                "name": "IdentityNormalizerConfig"
+            },
+            "inference_batch_size": 500000,
+            "seq_length": 1,
+            "actor_std": 0.2,
+            "amp": false,
+            "actor_encode_obs": true
+        },
+        "train": {
+            "name": "FBAgentTrainConfig",
+            "lr_f": 0.0001,
+            "lr_b": 0.0001,
+            "lr_actor": 0.0001,
+            "weight_decay": 0.0,
+            "clip_grad_norm": 0.0,
+            "f_target_tau": 0.001,
+            "b_target_tau": 0.001,
+            "ortho_coef": 10.0,
+            "train_goal_ratio": 0.5,
+            "fb_pessimism_penalty": 0.0,
+            "actor_pessimism_penalty": 0.0,
+            "stddev_clip": 0.3,
+            "q_loss_coef": 0.0,
+            "batch_size": 1024,
+            "discount": 0.98,
+            "use_mix_rollout": false,
+            "update_z_every_step": 150,
+            "z_buffer_size": 10000,
+            "bc_coeff": 0.0
+        },
+        "cudagraphs": false,
+        "compile": true
+    },
+    "env": {
+        "name": "dmc",
+        "domain": "walker",
+        "task": "stand",
+        "seed": 0,
+        "obs_type": "state",
+        "camera_id": null,
+        "render_height": 64,
+        "render_width": 64,
+        "frame_stack": 1
+    },
+    "data": {
+        "name": "dmc",
+        "domain": "walker",
+        "dataset_root": "/proj/rpl-soro/users/x_carsk/td_jepa/data/exorl_processed",
+        "load_n_episodes": 5000,
+        "obs_type": "state",
+        "buffer_type": "dict",
+        "future": 0.99,
+        "num_workers": 8,
+        "horizon": 1,
+        "dataset_expl_agent": "rnd"
+    },
+    "relabel_dataset": false,
+    "work_dir": "/proj/rpl-soro/users/x_carsk/td_jepa/results/fb-walker-reprod-20261107-182826-18168963/8",
+    "seed": 3502,
+    "log_every_updates": 10000,
+    "num_train_steps": 2000000,
+    "checkpoint_every_steps": 250000,
+    "use_wandb": true,
+    "wandb_ename": null,
+    "wandb_gname": "fb-walker-reprod-20261107-182826",
+    "wandb_pname": "td_jepa",
+    "buffer_device": null,
+    "evaluations": [
+        {
+            "name": "dmc_reward_eval",
+            "name_in_logs": "reward",
+            "env": {
+                "name": "dmc",
+                "domain": "walker",
+                "task": "stand",
+                "seed": 0,
+                "obs_type": "state",
+                "camera_id": null,
+                "render_height": 64,
+                "render_width": 64,
+                "frame_stack": 1
+            },
+            "tasks": [
+                "stand",
+                "walk",
+                "run",
+                "spin"
+            ],
+            "num_episodes": 20,
+            "num_inference_samples": 10000,
+            "disable_tqdm": true
+        }
+    ],
+    "eval_every_steps": 250000,
+    "tags": {}
+}
