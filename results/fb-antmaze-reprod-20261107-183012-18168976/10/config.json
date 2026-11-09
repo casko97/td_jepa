@@ -1,0 +1,153 @@
+{
+    "name": "TrainConfig",
+    "agent": {
+        "name": "FBFlowBCAgent",
+        "model": {
+            "name": "FBFlowBCModel",
+            "device": "cuda",
+            "archi": {
+                "name": "FBFlowBCModelArchiConfig",
+                "L_dim": 50,
+                "z_dim": 50,
+                "norm_z": true,
+                "f": {
+                    "name": "ForwardArchi",
+                    "hidden_dim": 512,
+                    "model": "simple",
+                    "hidden_layers": 2,
+                    "embedding_layers": 2,
+                    "num_parallel": 2,
+                    "ensemble_mode": "batch"
+                },
+                "b": {
+                    "name": "BackwardArchi",
+                    "hidden_dim": 512,
+                    "hidden_layers": 4,
+                    "norm": true
+                },
+                "actor": {
+                    "name": "noise_conditioned_actor",
+                    "model": "simple",
+                    "hidden_dim": 512,
+                    "hidden_layers": 2,
+                    "embedding_layers": 2
+                },
+                "left_encoder": {
+                    "name": "BackwardArchi",
+                    "hidden_dim": 512,
+                    "hidden_layers": 4,
+                    "norm": true
+                },
+                "rgb_encoder": {
+                    "name": "Identity"
+                },
+                "augmentator": {
+                    "name": "Identity"
+                },
+                "actor_vf": {
+                    "name": "SimpleVectorFieldArchiConfig",
+                    "model": "simple",
+                    "hidden_dim": 512,
+                    "hidden_layers": 4
+                }
+            },
+            "obs_normalizer": {
+                "name": "IdentityNormalizerConfig"
+            },
+            "inference_batch_size": 500000,
+            "seq_length": 1,
+            "actor_std": 0.2,
+            "amp": false,
+            "actor_encode_obs": false
+        },
+        "train": {
+            "name": "FBFlowBCAgentTrainConfig",
+            "lr_f": 0.0001,
+            "lr_b": 0.0001,
+            "lr_actor": 0.0001,
+            "weight_decay": 0.0,
+            "clip_grad_norm": 0.0,
+            "f_target_tau": 0.005,
+            "b_target_tau": 0.005,
+            "ortho_coef": 1000.0,
+            "train_goal_ratio": 0.5,
+            "fb_pessimism_penalty": 0.0,
+            "actor_pessimism_penalty": 0.0,
+            "stddev_clip": 0.3,
+            "q_loss_coef": 0.0,
+            "batch_size": 256,
+            "discount": 0.99,
+            "use_mix_rollout": false,
+            "update_z_every_step": 150,
+            "z_buffer_size": 10000,
+            "bc_coeff": 0.3,
+            "flow_steps": 10,
+            "lr_actor_vf": 0.0003
+        },
+        "cudagraphs": false,
+        "compile": true
+    },
+    "env": {
+        "name": "ogbench",
+        "domain": "antmaze-medium-navigate-v0",
+        "task": "antmaze-medium-navigate-singletask-task1-v0",
+        "seed": 0,
+        "obs_type": "state",
+        "camera_id": null,
+        "render_height": 64,
+        "render_width": 64,
+        "frame_stack": 1
+    },
+    "data": {
+        "name": "ogbench",
+        "domain": "antmaze-medium-navigate-v0",
+        "dataset_root": "/proj/rpl-soro/users/x_carsk/td_jepa/data/ogbench",
+        "load_n_episodes": 1000,
+        "obs_type": "state",
+        "buffer_type": "dict",
+        "future": 0.99,
+        "num_workers": 8,
+        "horizon": 1
+    },
+    "relabel_dataset": false,
+    "work_dir": "/proj/rpl-soro/users/x_carsk/td_jepa/results/fb-antmaze-reprod-20261107-183012-18168976/10",
+    "seed": 8948,
+    "log_every_updates": 10000,
+    "num_train_steps": 1000000,
+    "checkpoint_every_steps": 250000,
+    "use_wandb": true,
+    "wandb_ename": null,
+    "wandb_gname": "fb-antmaze-reprod-20261107-183012",
+    "wandb_pname": "td_jepa",
+    "buffer_device": null,
+    "evaluations": [
+        {
+            "name": "ogbench_reward_eval",
+            "name_in_logs": "reward",
+            "env": {
+                "name": "ogbench",
+                "domain": "antmaze-medium-navigate-v0",
+                "task": "antmaze-medium-navigate-singletask-task1-v0",
+                "seed": 0,
+                "obs_type": "state",
+                "camera_id": null,
+                "render_height": 64,
+                "render_width": 64,
+                "frame_stack": 1
+            },
+            "tasks": [
+                "antmaze-medium-navigate-singletask-task1-v0",
+                "antmaze-medium-navigate-singletask-task2-v0",
+                "antmaze-medium-navigate-singletask-task3-v0",
+                "antmaze-medium-navigate-singletask-task4-v0",
+                "antmaze-medium-navigate-singletask-task5-v0"
+            ],
+            "num_episodes": 10,
+            "num_inference_samples": 10000,
+            "shift_reward": 1.0,
+            "disable_tqdm": true
+        }
+    ],
+    "eval_every_steps": 250000,
+    "tags": {}
+}
